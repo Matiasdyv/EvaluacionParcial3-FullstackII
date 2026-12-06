@@ -1,0 +1,105 @@
+spring:
+  application:
+    name: saludtotal-api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # CORS centralizado: el navegador solo habla con el gateway.
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+                allowedMethods: GET,POST,PUT,DELETE,OPTIONS
+                allowedHeaders: "*"
+                maxAge: 3600
+          default-filters:
+            # Los servicios también responden cabeceras CORS; así el navegador no recibe cabeceras duplicadas.
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+            # Reintenta solo lecturas (GET) ante fallos de conexión/5xx transitorios.
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+          # ALIAS: el frontend usa los nombres de la izquierda (Path) y el gateway los reescribe
+          # a los nombres reales de cada microservicio. El frontend nunca ve los nombres reales.
+          routes:
+            # ---- auth-usuarios (8081) ----
+            - id: alias-acceso
+              uri: ${AUTH_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/acceso/**
+              filters:
+                - RewritePath=/api/v1/acceso(?<resto>/?.*), /api/v1/auth$\{resto}
+            - id: alias-pacientes
+              uri: ${AUTH_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/pacientes/**
+              filters:
+                - RewritePath=/api/v1/pacientes(?<resto>/?.*), /api/v1/usuarios$\{resto}
+
+            # ---- catalogo (8082) ----
+            - id: alias-profesionales
+              uri: ${CATALOGO_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/profesionales/**
+              filters:
+                - RewritePath=/api/v1/profesionales(?<resto>/?.*), /api/v1/medicos$\{resto}
+            - id: alias-areas
+              uri: ${CATALOGO_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/areas/**
+              filters:
+                - RewritePath=/api/v1/areas(?<resto>/?.*), /api/v1/especialidades$\{resto}
+
+            # ---- citas (8083) ----
+            - id: alias-reservas
+              uri: ${CITAS_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/reservas/**
+              filters:
+                - RewritePath=/api/v1/reservas(?<resto>/?.*), /api/v1/citas$\{resto}
+            - id: alias-cobros
+              uri: ${CITAS_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/cobros/**
+              filters:
+                - RewritePath=/api/v1/cobros(?<resto>/?.*), /api/v1/pagos$\{resto}
+            - id: alias-estadisticas
+              uri: ${CITAS_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/estadisticas/**
+              filters:
+                - RewritePath=/api/v1/estadisticas(?<resto>/?.*), /api/v1/reportes$\{resto}
+
+            # ---- contacto (8084) ----
+            - id: alias-consultas
+              uri: ${CONTACTO_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/consultas/**
+              filters:
+                - RewritePath=/api/v1/consultas(?<resto>/?.*), /api/v1/mensajes-contacto$\{resto}
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      probes:
+        enabled: true
+    gateway:
+      access: read-only
+
+logging:
+  level:
+    cl.duoc.saludtotal.gateway: INFO
