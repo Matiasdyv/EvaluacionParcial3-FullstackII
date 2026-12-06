@@ -63,7 +63,7 @@ public class AuthService {
     }
 
     private AuthResponse respuesta(Usuario u) {
-        String token = jwt.generar(u.getEmail(), u.getRol().getNombre());
+        String token = jwt.generar(u.getEmail(), u.getRol().getNombre(), u.getId(), u.getNombre());
         return new AuthResponse(token, u.getId(), u.getRut(), u.getNombre(), u.getEmail(), u.getRol().getNombre());
     }
 }

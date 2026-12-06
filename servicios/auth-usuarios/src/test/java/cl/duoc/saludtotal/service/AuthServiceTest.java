@@ -61,7 +61,7 @@ class AuthServiceTest {
         when(encoder.encode("clave123")).thenReturn("HASH");
         when(roles.findByNombre("PACIENTE")).thenReturn(Optional.of(new Rol(2L, "PACIENTE")));
         when(usuarios.save(any(Usuario.class))).thenAnswer(i -> i.getArgument(0));
-        when(jwt.generar("ana@mail.com", "PACIENTE")).thenReturn("TOKEN");
+        when(jwt.generar(any(), any(), any(), any())).thenReturn("TOKEN");
 
         AuthResponse respuesta = servicio.registrar(registro());
 
@@ -95,7 +95,7 @@ class AuthServiceTest {
     void loginConRutDevuelveToken() {
         when(usuarios.findByRut("12345678-5")).thenReturn(Optional.of(usuario(true)));
         when(encoder.matches("clave123", "HASH")).thenReturn(true);
-        when(jwt.generar("ana@mail.com", "PACIENTE")).thenReturn("TOKEN");
+        when(jwt.generar(any(), any(), any(), any())).thenReturn("TOKEN");
 
         AuthResponse respuesta = servicio.login(new LoginRequest("12345678-5", "clave123"));
 
@@ -107,7 +107,7 @@ class AuthServiceTest {
     void loginConCorreoBuscaPorEmail() {
         when(usuarios.findByEmail("ana@mail.com")).thenReturn(Optional.of(usuario(true)));
         when(encoder.matches("clave123", "HASH")).thenReturn(true);
-        when(jwt.generar("ana@mail.com", "PACIENTE")).thenReturn("TOKEN");
+        when(jwt.generar(any(), any(), any(), any())).thenReturn("TOKEN");
 
         AuthResponse respuesta = servicio.login(new LoginRequest("ana@mail.com", "clave123"));
 

@@ -34,6 +34,19 @@ public class JwtUtil {
                 .compact();
     }
 
+    public String generar(String email, String rol, Long id, String nombre) {
+        Date ahora = new Date();
+        return Jwts.builder()
+                .subject(email)
+                .claim("rol", rol)
+                .claim("uid", id)
+                .claim("nombre", nombre)
+                .issuedAt(ahora)
+                .expiration(new Date(ahora.getTime() + expiracionMs))
+                .signWith(clave)
+                .compact();
+    }
+
     public Claims leer(String token) {
         try {
             return Jwts.parser().verifyWith(clave).build().parseSignedClaims(token).getPayload();
