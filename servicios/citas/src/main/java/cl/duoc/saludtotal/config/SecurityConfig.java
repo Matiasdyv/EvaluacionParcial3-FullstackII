@@ -34,6 +34,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/citas").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/v1/citas/*/estado").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/citas/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/pagos").hasRole("ADMIN")
                 .requestMatchers("/api/v1/reportes/**").hasRole("ADMIN")
                 // Cualquier usuario con sesión
                 .anyRequest().authenticated())

@@ -11,6 +11,8 @@ import cl.duoc.saludtotal.model.EstadoCita;
 import cl.duoc.saludtotal.repository.CitaRepository;
 import cl.duoc.saludtotal.security.UsuarioToken;
 import org.springframework.stereotype.Service;
+import cl.duoc.saludtotal.model.EstadoPago;
+import cl.duoc.saludtotal.repository.PagoRepository;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -22,10 +24,13 @@ public class CitaService {
 
     private final CitaRepository citas;
     private final CatalogoClient catalogo;
+    private final PagoRepository pagos;
 
-    public CitaService(CitaRepository citas, CatalogoClient catalogo) {
+
+    public CitaService(CitaRepository citas, CatalogoClient catalogo, PagoRepository pagos) {
         this.citas = citas;
         this.catalogo = catalogo;
+        this.pagos = pagos;
     }
 
     public Cita agendar(UsuarioToken usuario, CitaRequest req) {
@@ -107,6 +112,11 @@ public class CitaService {
         if (c.getEstado() != EstadoCita.SOLICITADA && c.getEstado() != EstadoCita.CONFIRMADA) {
             throw new ReglaNegocioException("Esta cita ya no se puede cancelar.");
         }
+
+        if (pagos.findByCitaId(id).filter(p -> p.getEstado() == EstadoPago.PAGADO).isPresent()) {
+            throw new ReglaNegocioException("La cita está pagada: solicita la devolución para cancelarla.");
+        }
+        
         c.setEstado(EstadoCita.CANCELADA);
         return citas.save(c);
     }
