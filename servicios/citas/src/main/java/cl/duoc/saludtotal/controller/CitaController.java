@@ -32,7 +32,7 @@ public class CitaController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CitaResponse agendar(@Valid @RequestBody CitaRequest req, Authentication auth) {
-        return CitaResponse.de(servicio.agendar(UsuarioToken.de(auth), req));
+        return servicio.aRespuesta(servicio.agendar(UsuarioToken.de(auth), req));
     }
 
     @Operation(summary = "Listar todas las citas con filtros opcionales (ADMIN)")
@@ -42,37 +42,37 @@ public class CitaController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(required = false) Long medicoId) {
-        return servicio.listar(estado, desde, hasta, medicoId).stream().map(CitaResponse::de).toList();
+        return servicio.listar(estado, desde, hasta, medicoId).stream().map(servicio::aRespuesta).toList();
     }
 
     @Operation(summary = "Listar las citas del usuario autenticado")
     @GetMapping("/mias")
     public List<CitaResponse> misCitas(Authentication auth) {
-        return servicio.listarDelPaciente(UsuarioToken.de(auth)).stream().map(CitaResponse::de).toList();
+        return servicio.listarDelPaciente(UsuarioToken.de(auth)).stream().map(servicio::aRespuesta).toList();
     }
 
     @Operation(summary = "Obtener una cita (propia, o cualquiera si es ADMIN)")
     @GetMapping("/{id}")
     public CitaResponse obtener(@PathVariable Long id, Authentication auth) {
-        return CitaResponse.de(servicio.obtener(id, UsuarioToken.de(auth)));
+        return servicio.aRespuesta(servicio.obtener(id, UsuarioToken.de(auth)));
     }
 
     @Operation(summary = "Cambiar el estado de una cita (ADMIN)")
     @PutMapping("/{id}/estado")
     public CitaResponse cambiarEstado(@PathVariable Long id, @Valid @RequestBody EstadoCitaRequest req) {
-        return CitaResponse.de(servicio.cambiarEstado(id, req.estado()));
+        return servicio.aRespuesta(servicio.cambiarEstado(id, req.estado()));
     }
 
     @Operation(summary = "Confirmar una cita propia")
     @PutMapping("/{id}/confirmar")
     public CitaResponse confirmar(@PathVariable Long id, Authentication auth) {
-        return CitaResponse.de(servicio.confirmarPropia(id, UsuarioToken.de(auth)));
+        return servicio.aRespuesta(servicio.confirmarPropia(id, UsuarioToken.de(auth)));
     }
 
     @Operation(summary = "Cancelar una cita propia")
     @PutMapping("/{id}/cancelar")
     public CitaResponse cancelar(@PathVariable Long id, Authentication auth) {
-        return CitaResponse.de(servicio.cancelarPropia(id, UsuarioToken.de(auth)));
+        return servicio.aRespuesta(servicio.cancelarPropia(id, UsuarioToken.de(auth)));
     }
 
     @Operation(summary = "Eliminar una cita cancelada o inasistida (ADMIN)")

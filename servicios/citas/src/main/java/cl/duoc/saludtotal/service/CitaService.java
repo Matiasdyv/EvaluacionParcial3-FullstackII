@@ -13,6 +13,7 @@ import cl.duoc.saludtotal.security.UsuarioToken;
 import org.springframework.stereotype.Service;
 import cl.duoc.saludtotal.model.EstadoPago;
 import cl.duoc.saludtotal.repository.PagoRepository;
+import cl.duoc.saludtotal.dto.CitaResponse;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -116,7 +117,7 @@ public class CitaService {
         if (pagos.findByCitaId(id).filter(p -> p.getEstado() == EstadoPago.PAGADO).isPresent()) {
             throw new ReglaNegocioException("La cita está pagada: solicita la devolución para cancelarla.");
         }
-        
+
         c.setEstado(EstadoCita.CANCELADA);
         return citas.save(c);
     }
@@ -128,6 +129,12 @@ public class CitaService {
             throw new ReglaNegocioException("Solo se pueden eliminar citas canceladas o inasistidas.");
         }
         citas.delete(c);
+    }
+    
+        /** Convierte la cita en su respuesta, agregando si está pagada o devuelta. */
+    public CitaResponse aRespuesta(Cita c) {
+        String estadoPago = pagos.findByCitaId(c.getId()).map(p -> p.getEstado().name()).orElse(null);
+        return CitaResponse.de(c, estadoPago);
     }
 
     private Cita buscar(Long id) {
